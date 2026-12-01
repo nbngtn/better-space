@@ -1055,6 +1055,7 @@ final class Preferences: ObservableObject {
         static let commitSoundName = "Switcher.commitSoundName"
         static let customCommitSoundFilename = "Switcher.customCommitSoundFilename"
         static let hideMenuBarIcon = "Switcher.hideMenuBarIcon"
+        static let showSpaceOSD = "Switcher.showSpaceOSD"
         static let experimentalSwipeTrigger = "Switcher.experimentalSwipeTrigger"
         static let swipeMode = "Switcher.swipeMode"
         static let swipeReverseDirection = "Switcher.swipeReverseDirection"
@@ -1885,6 +1886,15 @@ final class Preferences: ObservableObject {
             // second Mac on an older version sharing this config.json, reads
             // the same value instead of silently losing the opt-in.
             defaults.set(instantSpaceSwitch, forKey: Keys.legacyInstantSpaceSwitch)
+        }
+    }
+
+    /// Show a brief badge with the Space number after an instant Space switch
+    /// (like InstantSpaceSwitcher's OSD). Default on.
+    @Published var showSpaceOSD: Bool {
+        didSet {
+            guard oldValue != showSpaceOSD else { return }
+            UserDefaults.standard.set(showSpaceOSD, forKey: Keys.showSpaceOSD)
         }
     }
 
@@ -2883,6 +2893,7 @@ final class Preferences: ObservableObject {
         self.backtickReversesAppSwitching = defaults.object(forKey: Keys.backtickReversesAppSwitching) as? Bool ?? false
         self.cycleTileWidths = defaults.object(forKey: Keys.cycleTileWidths) as? Bool ?? false
         self.instantSpaceSwitch = Self.stored(.instantSpaceSwitch, defaults)
+        self.showSpaceOSD = defaults.object(forKey: Keys.showSpaceOSD) as? Bool ?? true
         self.tabDrillEnabled = defaults.object(forKey: Keys.tabDrillEnabled) as? Bool ?? true
         self.windowDrillEnabled = defaults.object(forKey: Keys.windowDrillEnabled) as? Bool ?? true
         self.windowShelf = defaults.string(forKey: Keys.windowShelf).flatMap(WindowShelf.init(rawValue:)) ?? .off
@@ -3052,6 +3063,7 @@ final class Preferences: ObservableObject {
         clickOnMouseUp = defaults.object(forKey: Keys.clickOnMouseUp) as? Bool ?? false
         cycleTileWidths = defaults.object(forKey: Keys.cycleTileWidths) as? Bool ?? false
         instantSpaceSwitch = Self.stored(.instantSpaceSwitch, defaults)
+        showSpaceOSD = defaults.object(forKey: Keys.showSpaceOSD) as? Bool ?? true
         tabDrillEnabled = defaults.object(forKey: Keys.tabDrillEnabled) as? Bool ?? true
         windowDrillEnabled = defaults.object(forKey: Keys.windowDrillEnabled) as? Bool ?? true
         windowShelf = defaults.string(forKey: Keys.windowShelf).flatMap(WindowShelf.init(rawValue:)) ?? .off

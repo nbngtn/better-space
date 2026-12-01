@@ -130,6 +130,7 @@ enum SearchID {
     static let showBadges = "contents.showBadges"
     static let spaceScope = "contents.spaceScope"
     static let instantSpace = "contents.instantSpace"
+    static let spaceOSD = "contents.spaceOSD"
     static let sortOrder = "contents.sortOrder"
     static let initialSelection = "contents.initialSelection"
     static let launchedAppsNearTop = "contents.launchedAppsNearTop"
@@ -468,6 +469,8 @@ enum SettingsCatalog {
              String(localized: "Show windows from"), ["space", "current space", "visible spaces", "desktop", "display", "monitor", "filter"]),
         item(SearchID.instantSpace, .contents, SettingsAnchor.contents, String(localized: "Contents"), String(localized: "Contents"),
              String(localized: "Switch Spaces without animation"), ["spaces", "space", "animation", "instant", "full screen"]),
+        item(SearchID.spaceOSD, .contents, SettingsAnchor.contents, String(localized: "Contents"), String(localized: "Contents"),
+             "Show Space number after switching", ["osd", "space number", "indicator", "badge", "spaces"]),
         item(SearchID.sortOrder, .contents, SettingsAnchor.contents, String(localized: "Contents"), String(localized: "Contents"),
              String(localized: "Sort order"), ["sort", "order", "mru", "most recent", "alphabetical", "launch order", "windows", "window recency", "dock", "dock order"]),
         item(SearchID.initialSelection, .contents, SettingsAnchor.startingSelection, String(localized: "Contents"), String(localized: "Starting selection"),

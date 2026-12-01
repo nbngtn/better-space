@@ -425,8 +425,18 @@ enum PrivateAPI {
         guard activeSpace != 0,
               let cfDisplays = copyDisplays(cid)?.takeRetainedValue() else { return false }
         let displays = (cfDisplays as NSArray).compactMap { $0 as? [String: Any] }
-        guard let steps = spaceStepDelta(displays: displays, from: activeSpace, to: targetSpace),
-              steps != 0 else { return false }
+        let steps: Int
+        if let delta = spaceStepDelta(displays: displays, from: activeSpace, to: targetSpace) {
+            steps = delta
+        } else if let other = otherDisplayStepDelta(displays: displays, to: targetSpace) {
+            // The target lives on another display. Swipes act on the display under
+            // the pointer (as InstantSpaceSwitcher relies on), so move it there first.
+            guard other.steps != 0, moveCursor(toDisplayWithUUID: other.displayUUID) else { return false }
+            steps = other.steps
+        } else {
+            return false
+        }
+        guard steps != 0 else { return false }
 
         let magnitude = abs(steps)
         // Match the reference: scale velocity by the jump distance so each of the
@@ -435,7 +445,28 @@ enum PrivateAPI {
         for _ in 0..<magnitude {
             postDockSwipe(rightward: steps > 0, velocity: velocity)
         }
+        if let position = spacePosition(displays: displays, of: targetSpace) {
+            announceSpace(number: position.number, displayUUID: position.displayUUID)
+        }
         return true
+    }
+
+    /// 1-based index of `space` among its display's Spaces, plus that display's UUID.
+    private static func spacePosition(displays: [[String: Any]], of space: UInt64) -> (number: Int, displayUUID: String?)? {
+        for display in displays {
+            guard let spaceArray = display["Spaces"] as? [Any] else { continue }
+            let ids = spaceArray.compactMap { ($0 as? [String: Any]).flatMap(spaceId) }
+            guard let index = ids.firstIndex(of: space) else { continue }
+            return (index + 1, display["Display Identifier"] as? String)
+        }
+        return nil
+    }
+
+    /// Show the Space-number badge (if enabled) after an instant switch.
+    private static func announceSpace(number: Int, displayUUID: String?) {
+        Task { @MainActor in
+            SpaceOSD.shared.show(number: number, displayUUID: displayUUID)
+        }
     }
 
     /// Switch to the Space on the left (`rightward == false`) or right by posting
@@ -457,6 +488,8 @@ enum PrivateAPI {
             return
         }
         let target = layout.index + (rightward ? 1 : -1)
+        let landing = target >= 0 && target < layout.count ? target : (rightward ? 0 : layout.count - 1)
+        announceSpace(number: landing + 1, displayUUID: nil)
         if target >= 0 && target < layout.count {
             postDockSwipe(rightward: rightward, velocity: dockSwipeVelocity)
         } else {
@@ -515,6 +548,44 @@ enum PrivateAPI {
         return nil
     }
 
+    /// For a target Space on a display other than the focused one: its offset
+    /// from that display's own current Space, plus the display's UUID.
+    private static func otherDisplayStepDelta(displays: [[String: Any]], to targetSpace: UInt64) -> (steps: Int, displayUUID: String)? {
+        for display in displays {
+            guard let spaceArray = display["Spaces"] as? [Any],
+                  let uuid = display["Display Identifier"] as? String else { continue }
+            let ids = spaceArray.compactMap { ($0 as? [String: Any]).flatMap(spaceId) }
+            guard let targetIndex = ids.firstIndex(of: targetSpace),
+                  let current = (display["Current Space"] as? [String: Any]).flatMap(spaceId),
+                  let currentIndex = ids.firstIndex(of: current) else { continue }
+            return (targetIndex - currentIndex, uuid)
+        }
+        return nil
+    }
+
+    /// Warp the pointer to the middle of the display with `uuid` unless it is
+    /// already there. False when no active display matches (e.g. "Main" when
+    /// Spaces span all displays).
+    private static func moveCursor(toDisplayWithUUID uuid: String) -> Bool {
+        var count: UInt32 = 0
+        var ids = [CGDirectDisplayID](repeating: 0, count: 32)
+        guard CGGetActiveDisplayList(32, &ids, &count) == .success else { return false }
+        for display in ids.prefix(Int(count)) {
+            guard let cfUUID = CGDisplayCreateUUIDFromDisplayID(display)?.takeRetainedValue(),
+                  let string = CFUUIDCreateString(nil, cfUUID) as String?,
+                  string.caseInsensitiveCompare(uuid) == .orderedSame else { continue }
+            let bounds = CGDisplayBounds(display)
+            let cursor = CGEvent(source: nil)?.location ?? .zero
+            if !bounds.contains(cursor) {
+                CGWarpMouseCursorPosition(CGPoint(x: bounds.midX, y: bounds.midY))
+                // A warp freezes mouse input for ~0.25s; re-associating ends that at once.
+                CGAssociateMouseAndMouseCursorPosition(1)
+            }
+            return true
+        }
+        return false
+    }
+
     // MARK: - SkyLight: synthetic Dock-swipe (instant Space switch)
 
     /// Base horizontal velocity for the synthetic swipe — high enough that the
@@ -547,6 +618,10 @@ enum PrivateAPI {
     /// progress is ±FLT_TRUE_MIN: signed so the direction registers, but far too
     /// small to render any travel.
     private static func postDockSwipe(rightward: Bool, velocity: Double) {
+        if ModernDockSwipe.isRequired {
+            ModernDockSwipe.post(rightward: rightward)
+            return
+        }
         let tiny = Double(Float.leastNonzeroMagnitude)
         let progress = rightward ? tiny : -tiny
         let vx = rightward ? velocity : -velocity

@@ -727,7 +727,8 @@ enum Activator {
     }
 
     /// Landing a Space switch focuses that Space's frontmost app, which took focus
-    /// from a raise sent before it (#188). 0.5s bounds a swipe the Dock dropped.
+    /// from a raise sent before it (#188). 0.25s bounds a swipe the Dock dropped:
+    /// with the macOS 27 swipe the Space change lands well before that.
     @MainActor
     private static func afterSpaceSwitch(_ body: @escaping @MainActor @Sendable () -> Void) {
         let center = NSWorkspace.shared.notificationCenter
@@ -746,7 +747,7 @@ enum Activator {
         ) { _ in
             MainActor.assumeIsolated { runOnce() }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             center.removeObserver(observer)
             runOnce()
         }
