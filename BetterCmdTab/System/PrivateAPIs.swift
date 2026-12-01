@@ -445,7 +445,28 @@ enum PrivateAPI {
         for _ in 0..<magnitude {
             postDockSwipe(rightward: steps > 0, velocity: velocity)
         }
+        if let position = spacePosition(displays: displays, of: targetSpace) {
+            announceSpace(number: position.number, displayUUID: position.displayUUID)
+        }
         return true
+    }
+
+    /// 1-based index of `space` among its display's Spaces, plus that display's UUID.
+    private static func spacePosition(displays: [[String: Any]], of space: UInt64) -> (number: Int, displayUUID: String?)? {
+        for display in displays {
+            guard let spaceArray = display["Spaces"] as? [Any] else { continue }
+            let ids = spaceArray.compactMap { ($0 as? [String: Any]).flatMap(spaceId) }
+            guard let index = ids.firstIndex(of: space) else { continue }
+            return (index + 1, display["Display Identifier"] as? String)
+        }
+        return nil
+    }
+
+    /// Show the Space-number badge (if enabled) after an instant switch.
+    private static func announceSpace(number: Int, displayUUID: String?) {
+        Task { @MainActor in
+            SpaceOSD.shared.show(number: number, displayUUID: displayUUID)
+        }
     }
 
     /// Switch to the Space on the left (`rightward == false`) or right by posting
@@ -467,6 +488,8 @@ enum PrivateAPI {
             return
         }
         let target = layout.index + (rightward ? 1 : -1)
+        let landing = target >= 0 && target < layout.count ? target : (rightward ? 0 : layout.count - 1)
+        announceSpace(number: landing + 1, displayUUID: nil)
         if target >= 0 && target < layout.count {
             postDockSwipe(rightward: rightward, velocity: dockSwipeVelocity)
         } else {

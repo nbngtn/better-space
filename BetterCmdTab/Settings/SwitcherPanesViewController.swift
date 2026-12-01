@@ -65,6 +65,7 @@ final class SwitcherPanesViewController: SettingsTabViewController {
     private let handoffPopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let handoffPlacements: [HandoffPlacement] = HandoffPlacement.allCases
     private let instantSpaceRowSwitch = PreferenceSwitch(bind: \.instantSpaceSwitch)
+    private let spaceOSDSwitch = PreferenceSwitch(bind: \.showSpaceOSD)
 
     private let windowDrillSwitch = PreferenceSwitch(bind: \.windowDrillEnabled)
 
@@ -219,6 +220,9 @@ final class SwitcherPanesViewController: SettingsTabViewController {
         addRow(to: contents, title: String(localized: "Switch Spaces without animation"),
                subtitle: String(localized: "Picking an app on another Space or in full screen jumps there instantly, with no slide animation. Applies to keyboard switching too."),
                accessory: instantSpaceRowSwitch, searchItemID: SearchID.instantSpace)
+        addRow(to: contents, title: "Show Space number after switching",
+               subtitle: "Briefly shows which Space you landed on after an instant switch.",
+               accessory: spaceOSDSwitch, searchItemID: SearchID.spaceOSD)
         configurePopup(sortOrderPopup, titles: sortOrders.map(\.displayName), action: #selector(sortOrderChanged))
         addRow(to: contents, title: String(localized: "Sort order"),
                subtitle: String(localized: "Most recent (apps) keeps apps together by last use. With tab recency, a browser’s tabs are ordered across its windows. Most recent (windows) mixes entries from all apps by last use. Other sorts stay put as you switch."),
@@ -492,6 +496,7 @@ final class SwitcherPanesViewController: SettingsTabViewController {
         badgesSwitch.sync()
         if let index = spaceScopes.firstIndex(of: prefs.spaceScope) { spaceScopePopup.selectItem(at: index) }
         instantSpaceRowSwitch.sync()
+        spaceOSDSwitch.sync()
         selectSortOrder(prefs.sortOrder)
         if let index = initialSelections.firstIndex(of: prefs.initialSelection) { initialSelectionPopup.selectItem(at: index) }
         launchedAppsNearTopSwitch.sync()
