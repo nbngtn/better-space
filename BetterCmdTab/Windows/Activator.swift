@@ -1250,11 +1250,27 @@ enum Activator {
         }
     }
 
-    static func quitApp(_ row: SwitcherRow) {
-        guard let app = row.app else { return }
-        if app.bundleIdentifier == finderBundleID {
-            return
+    /// Apps the switcher must never quit: Finder, and background / menu-bar
+    /// apps (InstantSpaceSwitcher and the like), which have no Dock icon and
+    /// are never what the user means to quit from the switcher.
+    private static func mayQuit(_ app: NSRunningApplication) -> Bool {
+        let name = app.localizedName ?? app.bundleIdentifier ?? "?"
+        guard app.bundleIdentifier != finderBundleID,
+              app.activationPolicy == .regular,
+              !protectedBundleIDs.contains(app.bundleIdentifier ?? "") else {
+            Log.activator.notice("Better Space: refused to quit \(name, privacy: .public)")
+            return false
         }
+        Log.activator.notice("Better Space: quitting \(name, privacy: .public)")
+        return true
+    }
+
+    private static let protectedBundleIDs: Set<String> = [
+        "com.interversehq.InstantSpaceSwitcher",
+    ]
+
+    static func quitApp(_ row: SwitcherRow) {
+        guard let app = row.app, mayQuit(app) else { return }
         app.terminate()
     }
 
@@ -1263,10 +1279,7 @@ enum Activator {
     /// like `quitApp` — killing it would log the user out via launchd respawn
     /// loops on some setups.
     static func forceQuitApp(_ row: SwitcherRow) {
-        guard let app = row.app else { return }
-        if app.bundleIdentifier == finderBundleID {
-            return
-        }
+        guard let app = row.app, mayQuit(app) else { return }
         let pid = app.pid
         guard pid > 0 else { return }
         kill(pid, SIGKILL)
