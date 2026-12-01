@@ -383,7 +383,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BetterCmdTab/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "BetterCmdTab Debug";
+				INFOPLIST_KEY_CFBundleDisplayName = "Better Space Debug";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "BetterCmdTab enumerates and switches tabs in browsers (Safari, Chrome, Arc, Brave, Edge, Vivaldi) when you drill into a row.";
@@ -404,9 +404,9 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 26.8;
-				PRODUCT_BUNDLE_IDENTIFIER = pro.bettercmdtab.BetterCmdTab.debug;
+				PRODUCT_BUNDLE_IDENTIFIER = pro.betterspace.BetterSpace.debug;
 				PRODUCT_MODULE_NAME = BetterCmdTab;
-				PRODUCT_NAME = "BetterCmdTab Debug";
+				PRODUCT_NAME = "Better Space Debug";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -436,7 +436,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BetterCmdTab/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = BetterCmdTab;
+				INFOPLIST_KEY_CFBundleDisplayName = "Better Space";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "BetterCmdTab enumerates and switches tabs in browsers (Safari, Chrome, Arc, Brave, Edge, Vivaldi) when you drill into a row.";
@@ -457,8 +457,9 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 26.8;
-				PRODUCT_BUNDLE_IDENTIFIER = pro.bettercmdtab.BetterCmdTab;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = pro.betterspace.BetterSpace;
+				PRODUCT_MODULE_NAME = BetterCmdTab;
+				PRODUCT_NAME = "Better Space";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -493,7 +494,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BetterCmdTab Debug.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BetterCmdTab Debug";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Better Space Debug.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Better Space Debug";
 				XROS_DEPLOYMENT_TARGET = 26.5;
 			};
 			name = Debug;
@@ -519,7 +520,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BetterCmdTab.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BetterCmdTab";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Better Space.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Better Space";
 				XROS_DEPLOYMENT_TARGET = 26.5;
 			};
 			name = Release;

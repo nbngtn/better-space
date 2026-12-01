@@ -25,7 +25,7 @@ final class ConfigFile: @unchecked Sendable {
     static let shared = ConfigFile()
 
     /// `$XDG_CONFIG_HOME` (only when absolute, per the XDG spec) or
-    /// `~/.config`, plus `bettercmdtab/config.json`.
+    /// `~/.config`, plus `betterspace/config.json` (separate from upstream BetterCmdTab).
     static let url: URL = {
         let base: URL
         if let xdg = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"], xdg.hasPrefix("/") {
@@ -34,7 +34,7 @@ final class ConfigFile: @unchecked Sendable {
             base = FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent(".config", isDirectory: true)
         }
-        return base.appendingPathComponent("bettercmdtab/config.json", isDirectory: false)
+        return base.appendingPathComponent("betterspace/config.json", isDirectory: false)
     }()
 
     /// Sidecar JSON Schema, written beside the config file and pointed at by

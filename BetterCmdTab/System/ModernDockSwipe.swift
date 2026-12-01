@@ -103,7 +103,8 @@ enum ModernDockSwipe {
 
     /// Returns a copy of `event` with the raw IOHID payload appended, or nil.
     static func augment(_ event: CGEvent) -> CGEvent? {
-        guard let data = event.data as Data? else { return nil }
+        guard let cfData = event.data else { return nil }
+        let data = cfData as Data
         // Serialized format version 2: first four bytes 00 00 00 02.
         guard data.count >= 4, data.prefix(4) == Data([0, 0, 0, 2]) else { return nil }
 
@@ -177,6 +178,7 @@ enum ModernDockSwipe {
 
 private extension Data {
     mutating func appendLE<T: FixedWidthInteger>(_ value: T) {
-        withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
+        // Qualified: inside a Data extension the bare name finds Data.withUnsafeBytes.
+        Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
     }
 }
